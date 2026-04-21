@@ -1,0 +1,123 @@
+.navbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    background-color: white;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    padding: 1rem;
+    z-index: 1000;
+  }
+  
+  .navbar-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 2rem;
+  }
+  
+  .makeup-buttons {
+    display: flex;
+    gap: 0.5rem;
+  }
+  
+  .makeup-button {
+    padding: 0.75rem 1.5rem;
+    border-radius: 0.5rem;
+    border: none;
+    cursor: pointer;
+    font-weight: 500;
+    transition: all 0.3s ease;
+    font-size: 1rem;
+  }
+  
+  .makeup-button.active {
+    background-color: #ec4899;
+    color: white;
+    transform: scale(1.05);
+  }
+  
+  .makeup-button:not(.active) {
+    background-color: #f3f4f6;
+    color: #374151;
+  }
+  
+  .makeup-button:hover:not(.active) {
+    background-color: #e5e7eb;
+    transform: scale(1.05);
+  }
+  
+  .color-pickers {
+    min-width: 200px;
+  }
+  
+  .color-picker-group {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.5rem;
+    background-color: #f8f9fa;
+    border-radius: 0.5rem;
+    animation: fadeIn 0.3s ease;
+  }
+  
+  .color-picker-label {
+    font-size: 0.95rem;
+    color: #374151;
+    font-weight: 500;
+  }
+  
+  .color-picker-input {
+    width: 2.5rem;
+    height: 2.5rem;
+    padding: 0;
+    border: none;
+    border-radius: 0.25rem;
+    cursor: pointer;
+    transition: transform 0.2s ease;
+  }
+  
+  .color-picker-input:hover {
+    transform: scale(1.1);
+  }
+  
+  .color-picker-input::-webkit-color-swatch-wrapper {
+    padding: 0;
+  }
+  
+  .color-picker-input::-webkit-color-swatch {
+    border: none;
+    border-radius: 0.25rem;
+  }
+  
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+      transform: translateY(-10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  
+  /* Responsive Design */
+  @media (max-width: 768px) {
+    .navbar-container {
+      flex-direction: column;
+      gap: 1rem;
+    }
+  
+    .makeup-buttons {
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+  
+    .color-pickers {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+    }
+  }

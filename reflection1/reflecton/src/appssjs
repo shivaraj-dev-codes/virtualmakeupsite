@@ -1,0 +1,120 @@
+import React, { useRef, useEffect } from "react";
+import "./App.css";
+import * as tf from "@tensorflow/tfjs";
+import * as facemesh from "@tensorflow-models/face-landmarks-detection";
+import * as tfjsWasm from '@tensorflow/tfjs-backend-wasm';
+import Webcam from "react-webcam";
+import { drawMesh } from "./utilities_lipstick";
+
+function App() {
+  const webcamRef = useRef(null);
+  const canvasRef = useRef(null);
+
+  const runFacemesh = async () => {
+    const usePlatformFetch = true;
+    await tfjsWasm.setWasmPaths('./', usePlatformFetch);
+    const net = await tf.setBackend('wasm')
+      .then(() => facemesh.load(facemesh.SupportedPackages.mediapipeFacemesh));
+    
+    setInterval(() => {
+      detect(net);
+    }, 250);
+  };
+
+  const videoConstraints = {
+    width: 360,
+    height: 480,
+    frameRate: 5,
+    facingMode: "user"
+  };
+
+  const detect = async (net) => {
+    if (
+      typeof webcamRef.current !== "undefined" &&
+      webcamRef.current !== null &&
+      webcamRef.current.video.readyState === 4
+    ) {
+      const video = webcamRef.current.video;
+      const videoWidth = webcamRef.current.video.videoWidth;
+      const videoHeight = webcamRef.current.video.videoHeight;
+
+      webcamRef.current.video.width = videoWidth;
+      webcamRef.current.video.height = videoHeight;
+
+      canvasRef.current.width = videoWidth;
+      canvasRef.current.height = videoHeight;
+
+      const ctx = canvasRef.current.getContext('2d');
+      
+      // Save the current context state
+      ctx.save();
+      
+      // Flip the context horizontally
+      ctx.scale(-1, 1);
+      ctx.translate(-videoWidth, 0);
+
+      // Make detections with flipped input
+      const face = await net.estimateFaces({
+        input: video,
+        flipHorizontal: true  // This coordinates with the flipped context
+      });
+
+      // Clear the previous frame
+      ctx.clearRect(0, 0, videoWidth, videoHeight);
+
+      // Draw the mesh with the flipped context
+      await tf.setBackend('wasm')
+        .then(() => requestAnimationFrame(() => {
+          drawMesh(face, ctx);
+        }));
+
+      // Restore the context to its original state
+      ctx.restore();
+    }
+  };
+
+  useEffect(() => {
+    runFacemesh();
+  }, [runFacemesh]);
+
+  return (
+    <div className="App">
+      <header className="App-header">
+        <Webcam
+          ref={webcamRef}
+          style={{
+            position: "absolute",
+            marginLeft: "auto",
+            marginRight: "auto",
+            left: 0,
+            right: 0,
+            textAlign: "center",
+            zIndex: 9,
+            width: 360,
+            height: 480,
+            transform: 'scaleX(-1)'  // Flip the webcam display
+          }}
+          videoConstraints={videoConstraints}
+          mirrored={false}  // Enable mirroring in react-webcam
+        />
+
+        <canvas
+          ref={canvasRef}
+          style={{
+            position: "absolute",
+            marginLeft: "auto",
+            marginRight: "auto",
+            left: 0,
+            right: 0,
+            textAlign: "center",
+            zIndex: 9,
+            width: 360,
+            height: 480,
+          }}
+        />
+      </header>
+    </div>
+  );
+}
+
+export default App;
